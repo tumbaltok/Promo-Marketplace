@@ -1,0 +1,164 @@
+{
+  "discord_webhook_url": "",
+  "discord_username": "Promo Sembako Surabaya",
+  "state_file": "data/seen_promos.json",
+  "cooldown_hours": 12,
+  "max_alerts_per_rule": 5,
+  "sources": {
+    "alfagift": {
+      "enabled": true,
+      "latitude": "-7.2575",
+      "longitude": "112.7521",
+      "city_label": "Surabaya"
+    },
+    "klikindomaret": {
+      "enabled": true,
+      "store_code": "TSGK",
+      "district_id": "141500113",
+      "latitude": "-7.2575",
+      "longitude": "112.7521",
+      "city_label": "Surabaya",
+      "kecamatan": "Genteng"
+    },
+    "tokopedia": {
+      "enabled": true
+    },
+    "blibli": {
+      "enabled": true,
+      "location_label": "Jawa Timur"
+    },
+    "lazada": {
+      "enabled": true,
+      "location_code": "A-ID-4"
+    },
+    "shopee": {
+      "enabled": true,
+      "max_sessions": 2,
+      "max_pages_per_session": 4,
+      "allow_unknown_location": true
+    }
+  },
+  "trust_policy": {
+    "allowed_locations": ["Surabaya", "Jawa Timur"],
+    "trusted_tiers": ["alfamart_official", "indomaret_official", "mall", "power_shop"],
+    "allow_regular_shops": false,
+    "min_power_rating": 4.7,
+    "min_power_sold": 10,
+    "reject_preorder": true,
+    "verify_top_n_details": 8
+  },
+  "products": [
+    {
+      "id": "sunco_sanco_2l",
+      "name": "Minyak Goreng SunCo / Sanco 2L",
+      "tokopedia_queries": [
+        "minyak goreng sunco 2l",
+        "minyak goreng sanco 2l"
+      ],
+      "alfagift_queries": [
+        "sunco"
+      ],
+      "blibli_queries": [
+        "minyak goreng sunco 2l"
+      ],
+      "lazada_queries": [
+        "minyak goreng sunco 2l"
+      ],
+      "indomaret_categories": [
+        "minyak"
+      ],
+      "min_price": 18000,
+      "max_price": 40000,
+      "require_discount": false,
+      "min_discount_percent": 0,
+      "min_weight_grams": 1700,
+      "max_weight_grams": 2600,
+      "require_any_groups": [
+        ["sunco", "sanco"],
+        ["2l", "2 l", "2 liter", "2000ml", "2000 ml"]
+      ],
+      "exclude_keywords": [
+        "500ml", "500 ml", "1l", "1 l", "1 liter", "1000ml", "1000 ml",
+        "padat", "deep frying", "jerigen", "gelas", "voucher", "sabun",
+        "tropical", "bimoli", "sania", "filma", "fortune", "kunci mas", "rose brand"
+      ],
+      "variant_include": ["2l", "2 l", "2 liter", "2000"],
+      "variant_exclude": ["1l", "1 l", "1 liter", "1000", "500ml", "5l", "5 liter", "dus", "karton"]
+    },
+    {
+      "id": "gulaku_1kg",
+      "name": "Gula Pasir Gulaku 1 kg",
+      "tokopedia_queries": [
+        "gulaku 1kg",
+        "gula pasir gulaku 1 kg"
+      ],
+      "alfagift_queries": [
+        "gulaku"
+      ],
+      "blibli_queries": [
+        "gulaku 1kg"
+      ],
+      "lazada_queries": [
+        "gulaku 1kg"
+      ],
+      "indomaret_categories": [
+        "produk-gula"
+      ],
+      "min_price": 9500,
+      "max_price": 17000,
+      "require_discount": false,
+      "min_discount_percent": 0,
+      "min_weight_grams": 850,
+      "max_weight_grams": 1300,
+      "require_any_groups": [
+        ["gulaku"],
+        ["1kg", "1 kg", "1000g", "1000 g", "1000gr", "1000 gr"]
+      ],
+      "exclude_keywords": [
+        "500g", "500 g", "500gr", "500 gr", "250g", "250 gr", "200g", "200 gr",
+        "stik", "stick", "sachet", "cair", "gula merah", "gula jawa", "gula aren",
+        "jagung", "kacang", "rose brand", "rosebrand", "psm", "rajagula", "raja gula"
+      ],
+      "variant_include": ["1kg", "1 kg", "1000"],
+      "variant_exclude": ["500g", "500 gr", "250g", "200g", "stik", "sachet", "cair"]
+    },
+    {
+      "id": "rose_brand_hijau_1kg",
+      "name": "Gula Pasir Rose Brand Hijau 1 kg",
+      "tokopedia_queries": [
+        "gula rose brand hijau 1kg",
+        "rose brand gula pasir 1kg"
+      ],
+      "alfagift_queries": [
+        "rose brand"
+      ],
+      "blibli_queries": [
+        "gula pasir rose brand 1kg"
+      ],
+      "lazada_queries": [
+        "gula rose brand hijau 1kg"
+      ],
+      "indomaret_categories": [
+        "produk-gula"
+      ],
+      "min_price": 9500,
+      "max_price": 17000,
+      "require_discount": false,
+      "min_discount_percent": 0,
+      "min_weight_grams": 850,
+      "max_weight_grams": 1300,
+      "require_any_groups": [
+        ["rose brand", "rosebrand"],
+        ["gula"],
+        ["1kg", "1 kg", "1000g", "1000 g", "1000gr", "1000 gr"]
+      ],
+      "exclude_keywords": [
+        "halus", "cair", "fruktosa", "tepung", "beras", "ketan", "maizena",
+        "bihun", "minyak", "500g", "500 g", "500gr", "500 gr", "250g", "250 gr",
+        "kuning", "yellow", "gulaku", "psm", "rajagula", "raja gula"
+      ],
+      "variant_include": ["hijau", "green"],
+      "variant_exclude": ["kuning", "yellow", "500g", "500 gr", "halus", "cair"]
+    }
+  ]
+}
