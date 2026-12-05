@@ -1,151 +1,121 @@
-# 🚀 Tokopedia Scraper
+# 🛒 Promo Marketplace Indonesia — Scraper & Discord Notifier
 
-Tokopedia Scraper is a **free and open-source** scraper that gets you **unlimited** detailed Tokopedia data for free.
+Pemantau promo otomatis **paling murah dan terpercaya (anti-scam)** lintas **6 marketplace & ritel resmi Indonesia** (area **Surabaya / Jawa Timur**) dengan notifikasi langsung ke **Discord Webhook**.
 
-## ✨ What Can I Get?
+> Dibangun di atas fondasi **[omkarcloud/tokopedia-scraper](https://github.com/omkarcloud/tokopedia-scraper)** (API scraper Tokopedia tanpa browser/proxy) yang diperluas dengan modul multi-marketplace, validasi varian anti-clickbait, filter reputasi penjual, dan pengirim Discord Rich Embed.
 
-- 🛒 **Full details on 160M+ products** — price & discount, stock, every variant, specs, images, rating, sold count, shop & shipping
-- ⭐ **Up to 10,000 reviews per product or shop** — rating, text, variant bought, photos & videos, likes, seller replies, star breakdown & review topics
-- 🏪 **Profiles of 14M+ sellers** — rating with star breakdown, followers, products sold, transactions, location & every product they sell
-- 🗂️ **All 3,312 categories, searchable with 12 filters** — the full category tree, keyword search, price, rating, condition, official-store, location & delivery filters
+---
 
-## 🛒 Example: A Full Tokopedia Product
+## ✨ Fitur Utama
 
-```json
-{
-  "id": "100000615294",
-  "name": "Tymbi&Co - Thin Bubble Necklace | Kalung Huruf Anti Karat | Kalung Inisial Huruf | Letter Necklace (BELI 3 GRATIS 1) (BELI 3 GRATIS 1 GIFT) - A, GOLD",
-  "link": "https://www.tokopedia.com/tymbico/tymbi-co-thin-bubble-necklace-kalung-huruf-anti-karat-kalung-inisial-huruf-letter-necklace-1730420702723278474",
-  "description": "Material : Titanium steel (Anti Karat)\n\nSize : 1mm, 45cm…",
-  "condition": "new",
-  "category": { "id": "1925", "name": "Kalung Wanita", "link": "https://www.tokopedia.com/p/fashion-wanita/perhiasan-wanita/kalung-wanita" },
-  "images_count": 29,
-  "price": { "amount": 85000, "currency": "IDR", "original_amount": 89000, "discount_percent": 4 },
-  "campaign": { "name": "Kejar Diskon", "discount_percent": 4, "sold_percent": 99, "ends_at": "2026-12-31T16:59:59Z" },
-  "stock": 451,
-  "weight": { "value": 0.005, "unit": "kilogram", "grams": 5 },
-  "variants": {
-    "total_stock": 2928,
-    "options": [{ "name": "huruf", "values": [{ "value": "A", "stock": 612 }, { "value": "B", "stock": 32 }] }]
-  },
-  "rating": 4.9,
-  "reviews_count": 13264,
-  "sold_count": 80596,
-  "wishlist_count": 42,
-  "is_official_store": true,
-  "shop": { "id": "7494083687829767818", "name": "Tymbi&Co", "domain": "tymbico", "location": "Kota Administrasi Jakarta Barat", "tier": "mall", "rating": 4.9 },
-  "shipping": { "title": "Ongkir Rp7.500", "cheapest_amount": 7500, "has_free_shipping": true, "is_cod": true }
-}
+- **Multi-Marketplace Indonesia (6 Sumber):** Memantau **Alfagift**, **Klik Indomaret**, **Tokopedia**, **Blibli**, **Lazada**, dan **Shopee Flash Sale** dalam satu kali pemindaian.
+- **Filter Anti-Scam Ketat:**
+  - Memprioritaskan toko resmi (**Alfagift Resmi**, **Klik Indomaret Resmi**, **Official Store / Mall**, **LazMall**, **Shopee Mall / Supermarket**) dan seller bereputasi tinggi (**Power Shop / Star Seller**, rating ≥ 4.7, terjual ≥ 10).
+  - Menolak otomatis toko baru/tidak terverifikasi, produk *preorder*, produk *blacklist*, stok habis, serta judul jebakan (`[BACA DESKRIPSI]`, `repack`, `random`, `benih`, `dus/karton`).
+  - Memeriksa batas harga wajar minimum (`min_price`) dan rentang berat produk (`min_weight_grams`–`max_weight_grams`).
+- **Anti-Clickbait Multi-Varian:** Memverifikasi detail SKU varian anak di Tokopedia (`products_details`) agar produk dengan judul campuran (misalnya `"1 Liter & 2 Liter"` atau `"Hijau Kuning"`) hanya mengambil harga dari varian yang benar-benar sesuai target.
+- **Perhitungan Diskon Akurat:** Menghitung otomatis persentase hemat dari harga coret jika marketplace tidak menyertakan label persentase diskon.
+- **Discord Webhook + Anti-Spam:** Mengirim notifikasi rapi (*Rich Embed* berisi harga promo, harga asli, persentase diskon, skor anti-scam, kota toko, gambar, dan link produk) serta menyimpan histori di `data/seen_promos.json` agar tidak mengirim spam item & harga yang sama dalam 12 jam (kecuali harga turun lebih murah).
+
+---
+
+## 🏪 Marketplace yang Didukung
+
+| Platform | Cakupan & Lokasi | Metode Scraping | Kriteria Kepercayaan |
+| :--- | :--- | :--- | :--- |
+| **Alfagift** | Produk ritel Alfamart area **Surabaya** (`-7.2575, 112.7521`) | API resmi Alfagift (`curl_cffi`) | Resmi Alfamart (`isAlfaProduct`) |
+| **Klik Indomaret** | Katalog cabang **Surabaya / Gresik** (`Genteng` / `TSGK`) | API resmi Klik Indomaret (`curl_cffi`) | Resmi Indomaret (`selling`, non-blacklist) |
+| **Tokopedia** | Pencarian + detail varian area **Surabaya / Jawa Timur** | GraphQL internal (`tokopedia.api`) | Official Store (`mall`) & `power_shop` (≥ 4.7, terjual ≥ 10) |
+| **Blibli** | Pencarian area **Jawa Timur** | Headless Chrome (Playwright) | `official` & seller ber-badge/rating tinggi (bukan seller baru) |
+| **Lazada** | Pencarian area **Jawa Timur** (`location=A-ID-4`) | Headless Chrome (Playwright) | `LazMall` atau seller ber-rating ≥ 4.7, ulasan ≥ 10, terjual ≥ 10 |
+| **Shopee** | Sesi **Shopee Flash Sale** + cek `shop_location` halaman produk | API Flash Sale & PDP (`curl_cffi`) | Shopee Mall / Supermarket / Star Seller |
+
+> **Catatan Teknis:**
+> - **Blibli & Lazada** membutuhkan browser **Google Chrome** terpasang di komputer (dijalankan otomatis dalam mode *headless* oleh Playwright).
+> - **Shopee** saat ini mengunci endpoint pencarian *keyword* di balik *login gate* (`error 90309999`), sehingga integrasi Shopee difokuskan pada pemantauan **Flash Sale** tanpa login.
+
+---
+
+## 🚀 Instalasi & Konfigurasi
+
+### 1. Clone Repositori & Buat Virtual Environment
+```powershell
+git clone https://github.com/tumbaltok/Promo-Marketplace.git
+cd Promo-Marketplace
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-*Trimmed for readability.*
-
-## 🚀 Unlimited Free Tokopedia Data — Get It in 60 Seconds
-
-1️⃣ Clone and install:
-```bash
-git clone https://github.com/omkarcloud/tokopedia-scraper
-cd tokopedia-scraper
-python -m pip install -r requirements.txt
+### 2. Atur Discord Webhook
+Salin file contoh [.env.example](.env.example) menjadi `.env`:
+```powershell
+Copy-Item .env.example .env
+```
+Lalu buka `.env` dan isi URL Discord Webhook Anda:
+```env
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/ID_WEBHOOK/TOKEN_WEBHOOK
 ```
 
-2️⃣ Start the API:
-```bash
-python run.py
+---
+
+## ▶️ Cara Menjalankan
+
+| Kebutuhan | Perintah |
+| :--- | :--- |
+| **Uji koneksi Discord Webhook** | `.\.venv\Scripts\python.exe promo_cli.py --test-webhook` |
+| **Cek promo & harga termurah (tanpa kirim Discord)** | `.\.venv\Scripts\python.exe promo_cli.py --once --dry-run --show-all` |
+| **Scan 1x & kirim promo cocok ke Discord** | `.\.venv\Scripts\python.exe promo_cli.py --once` |
+| **Pantau otomatis setiap 30 menit** | `.\.venv\Scripts\python.exe promo_cli.py --watch --interval 30` |
+| **Jalankan cepat di Windows** | Klik dua kali atau jalankan `run_promo_monitor.bat` |
+
+---
+
+## ⚙️ Pengaturan Produk & Filter ([promo_config.json](promo_config.json))
+
+Target produk bawaan sudah dikonfigurasi untuk area **Surabaya / Jawa Timur**:
+
+- **Minyak Goreng SunCo / Sanco 2L:** `min_price: 18000`, `max_price: 40000`, berat `1700g–2600g`
+- **Gula Pasir Gulaku 1 kg:** `min_price: 9500`, `max_price: 17000`, berat `850g–1300g`
+- **Gula Pasir Rose Brand Hijau 1 kg:** `min_price: 9500`, `max_price: 17000`, berat `850g–1300g` (menolak varian kuning)
+
+Anda dapat mengubah daftar produk, batas harga (`max_price`), wajib diskon (`require_discount`), atau mengaktifkan/menonaktifkan marketplace tertentu (`"enabled": true/false`) langsung di [promo_config.json](promo_config.json).
+
+---
+
+## 🧪 Menjalankan Pengujian (Tests)
+
+Jalankan seluruh *automated test* (unit test filter anti-scam, varian, deduplikasi, Discord embed, serta test parser Tokopedia):
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Your own connection is all Tokopedia needs: no browser, no proxy. Every call is plain HTTP to the same data calls tokopedia.com's own pages make.
+---
 
-3️⃣ Get your first data:
-```bash
-curl "http://localhost:8000/products/details?product=100000615294"
+## 📁 Struktur Proyek
+
+```text
+Promo Marketplace/
+├── promo_cli.py              # CLI utama untuk scan, watch, dry-run, dan test webhook
+├── promo_config.json         # Konfigurasi target produk, batas harga, dan sumber marketplace
+├── .env.example              # Template variabel DISCORD_WEBHOOK_URL
+├── run_promo_monitor.bat     # Shortcut runner untuk Windows / Task Scheduler
+├── promo_monitor/
+│   ├── browser.py            # Sesi Chrome Playwright bersama untuk Blibli & Lazada
+│   ├── discord_notifier.py   # Pengirim Discord Rich Embed + retry rate-limit
+│   ├── filters.py            # Filter anti-scam, varian, lokasi, berat, dan sorting
+│   ├── models.py             # Dataclass ProductRule, TrustPolicy, PromoCandidate
+│   ├── runner.py             # Orkestrator scan_once dan watch_loop
+│   ├── state.py              # Deduplikasi notifikasi (data/seen_promos.json)
+│   ├── test_promo_monitor.py # Unit test untuk filter dan seluruh adapter marketplace
+│   └── sources/              # Adapter: alfagift, klikindomaret, tokopedia, blibli, lazada, shopee
+├── tokopedia/                # Core Tokopedia GraphQL scraper (dari omkarcloud/tokopedia-scraper)
+└── run.py                    # Server REST API lokal Tokopedia bawaan (opsional, port 8000)
 ```
 
-```json
-{
-  "id": "100000615294",
-  "parent_id": "100000615293",
-  "name": "Tymbi&Co - Thin Bubble Necklace | Kalung Huruf Anti Karat | Kalung Inisial Huruf | Letter Necklace (BELI 3 GRATIS 1) (BELI 3 GRATIS 1 GIFT) - A, GOLD",
-  "link": "https://www.tokopedia.com/tymbico/tymbi-co-thin-bubble-necklace-kalung-huruf-anti-karat-kalung-inisial-huruf-letter-necklace-1730420702723278474",
-  "condition": "new",
-  "status": "active",
-  "category": { "id": "1925", "name": "Kalung Wanita" },
-  "images_count": 29,
-  "price": { "amount": 85000, "currency": "IDR", "original_amount": 89000, "discount_percent": 4 },
-  "stock": 451,
-  "min_order": 1,
-  "max_order": 451,
-  "rating": 4.9,
-  "reviews_count": 13264,
-  "sold_count": 80596,
-  "sold_label": "50 rb+",
-  "is_official_store": true,
-  "shop": { "id": "7494083687829767818", "name": "Tymbi&Co", "domain": "tymbico", "tier": "mall" },
-  "shipping": { "title": "Ongkir Rp7.500", "cheapest_amount": 7500, "has_free_shipping": true }
-}
-```
+---
 
-All 11 endpoints are now live at `http://localhost:8000`.
+## 📜 Lisensi & Kredit
 
-## 📚 Endpoints
-
-11 endpoints cover everything you need.
-
-| Endpoint | Path | Returns |
-|---|---|---|
-| Product Details | `/products/details` | Everything on a product page in a single call |
-| Search Products | `/products/search` | 60 products per page with 5 sort orders and 12 filters |
-| Product Reviews | `/products/reviews` | 50 reviews per page with photos, variants and seller replies |
-| Bulk Products | `/products/bulk` | Up to 30 full products in one call |
-| Categories | `/categories/list` | The full category tree with every id and link |
-| Category Products | `/categories/products` | Any category's products with 5 sort orders and 11 filters |
-| Search Shops | `/shops/search` | Shops for any brand or keyword, with badges and top products |
-| Shop Details | `/shops/details` | A shop's rating, followers, sales, transactions and location |
-| Shop Products / Reviews | `/shops/products`, `/shops/reviews` | Everything a shop sells, and what its buyers say |
-| Bulk Shops | `/shops/bulk` | Up to 100 shops in one call |
-
-## 🔍 Exploring Parameters
-
-The same API is published on RapidAPI, and its playground is the easiest place to try parameters and see raw responses. Once a request looks right, run it locally for **unlimited free** data.
-
-1. [Subscribe to the free plan](https://rapidapi.com/OmkarCloud/api/best-tokopedia-scraper-free-1000-calls/pricing) — 1,000 calls/month, no credit card.
-2. [Try the endpoints in the playground](https://rapidapi.com/OmkarCloud/api/best-tokopedia-scraper-free-1000-calls/playground) — every param is pre-filled, so you see real data in one click.
-3. Copy the generated code and replace `https://best-tokopedia-scraper-free-1000-calls.p.rapidapi.com` with `http://localhost:8000`. It will now run against your local API.
-
-```python
-import requests
-
-# generated by the playground, host swapped for the local API
-response = requests.get(
-    "http://localhost:8000/products/details",
-    params={"product": "100000615294"},
-)
-print(response.json())
-```
-
-## 💬 Have Questions? We Have Answers.
-
-You're a developer — we know how hard completing a project can be. So we offer full support: just message us and we'll reply ✅ with a solution within 1 working day.
-
-[![Message Us on WhatsApp about Tokopedia Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/whatsapp-us.png)](https://www.omkar.cloud/l/tokopedia-scraper-github-whatsapp)
-
-[![Ask Us by Email about Tokopedia Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/ask-on-email.png)](mailto:happy.to.help@omkar.cloud?subject=Help%20with%20Tokopedia%20Scraper%20API&body=I%20need%20help%20using%20the%20Tokopedia%20Scraper%20API.)
-
-## ⚡ Popular Scrapers by Omkar Cloud
-
-- [**Google Maps Scraper (3,100+ GitHub Stars)**](https://github.com/omkarcloud/google-maps-scraper) — type "dentists in New York", get every business as a ready-to-call lead list: phones, emails, websites & reviews. Up to 100K free leads/month.
-- [**G2 Scraper**](https://www.omkar.cloud/tools/g2-scraper) — G2 product details, ratings & AI-found contacts
-- [**Website Email Contact Scraper**](https://www.omkar.cloud/tools/website-email-contact-scraper) — emails, phones & socials from any website
-- [**AliExpress Scraper**](https://www.omkar.cloud/tools/aliexpress-scraper-api) — live product details, SKU variants, stock & shipping
-- [**Booking Scraper**](https://www.omkar.cloud/tools/booking-scraper) — Booking.com hotels: prices, ratings, rooms & amenities
-- [**Etsy Scraper**](https://www.omkar.cloud/tools/etsy-scraper) — Etsy products: prices, discounts, shops & variations
-
-## ⭐ Love It? [Star It ⭐!](https://github.com/omkarcloud/tokopedia-scraper)
-
-Star the repo ⭐ and become my star hero!
-
-It's just 1 click, but it means the world to me.
-
-[![Star us on GitHub](https://raw.githubusercontent.com/omkarcloud/google-maps-scraper/master/screenshots/star-us.png)](https://github.com/omkarcloud/tokopedia-scraper)
-#   P r o m o - M a r k e t p l a c e  
- 
+- Basis scraper Tokopedia mengacu pada **[omkarcloud/tokopedia-scraper](https://github.com/omkarcloud/tokopedia-scraper)** ([LICENSE](LICENSE) — MIT).
+- Gunakan secara bijak dengan interval pemindaian wajar untuk keperluan pemantauan promo pribadi.
