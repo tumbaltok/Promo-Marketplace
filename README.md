@@ -42,9 +42,10 @@ Pemantau promo otomatis **paling murah dan terpercaya (anti-scam)** lintas **6 m
 ```powershell
 git clone https://github.com/tumbaltok/Promo-Marketplace.git
 cd Promo-Marketplace
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+apt install python3-venv -y
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 ### 2. Atur Discord Webhook
